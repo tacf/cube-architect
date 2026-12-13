@@ -1,0 +1,39 @@
+# Out-of-source builds
+/build/
+/build-*/
+/cmake-build-*/
+/out/
+
+# CMake and local presets
+CMakeUserPresets.json
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+CTestTestfile.cmake
+Testing/
+_deps/
+.ninja_*
+build.ninja
+/crumbline.h
+/cube-architect
+/grid-test
+
+# Compiled objects and debug symbols
+*.o
+*.obj
+*.a
+*.lib
+*.exe
+*.pdb
+*.dSYM/
+
+# Local tools and OS metadata
+.cache/
+.clangd/
+.idea/
+.vs/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
