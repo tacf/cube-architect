@@ -28,6 +28,9 @@ jobs:
 
       - name: Build
         run: |
+          git clone https://github.com/emscripten-core/emsdk.git
+          cd emsdk && ./emsdk install latest && ./emsdk activate latest
+
           mkdir -p ./dist
           make web
           cp build-web/index.html ./dist/
