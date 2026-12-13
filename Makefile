@@ -8,4 +8,6 @@ desktop:
 web:
 	emcmake cmake -S . -B build-web -DCMAKE_BUILD_TYPE=Release
 	cmake --build build-web --parallel
+
+web-run: web
 	python3 -m http.server 8000 --directory build-web
