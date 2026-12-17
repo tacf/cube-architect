@@ -1,5 +1,6 @@
 #include "crumbline.h"
 #include "grid.h"
+#include "ui.h"
 #include "raylib.h"
 #include "rcamera.h"
 #include "rlgl.h"
@@ -15,6 +16,8 @@ typedef struct {
     Camera3D camera;
     Grid grid;
     Font font;
+    float font_scale;
+    ui_t *ui;
 } Game;
 
 static const float half_side = SIDE * 0.5f;
@@ -79,6 +82,8 @@ static void frame(void *context) {
     Game *game = context;
 
     if (quit_requested()) {
+        free_ui(game->ui);
+        game->ui = NULL;
         if (game->font.texture.id)
             UnloadFont(game->font);
         CloseWindow();
@@ -113,7 +118,8 @@ static void frame(void *context) {
         draw_cell(preview, GREEN);
     EndMode3D();
     DrawTextEx(game->font, TextFormat("FPS: %d", GetFPS()), (Vector2){.x = 5, .y = 5},
-               game->font.baseSize * 3, 2, RAYWHITE);
+               game->font.baseSize * game->font_scale, 2, RAYWHITE);
+    draw_ui(game->ui);
     EndDrawing();
 }
 
@@ -142,6 +148,10 @@ static bool init_window(void) {
 
 static void init_game(Game *game) {
     game->font = load_font();
+    game->font_scale = 2.0f;
+    game->ui = init_ui(game->font, game->font_scale);
+    if (game->ui)
+        add_button(game->ui, "pallet_cube_white", 50, 50, 75, 50, "White");
 
     float eye = half_side * (1.0f + sqrtf(3.0f));
 

@@ -25,7 +25,7 @@ add_custom_command(
     VERBATIM
 )
 
-add_library(grid STATIC src/grid.c)
+add_library(grid STATIC src/grid.c src/ui.c)
 target_include_directories(grid PUBLIC src)
 target_link_libraries(grid PUBLIC raylib)
 if(UNIX AND NOT APPLE AND NOT EMSCRIPTEN)
