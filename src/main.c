@@ -125,20 +125,24 @@ static void frame(void *context) {
 
 static bool init_window(void) {
     unsigned flags = FLAG_WINDOW_RESIZABLE;
+    const char *title = "Cube Architect";
+    const int width = 1280;
+    const int height = 720;
+    const int targetFps = 60;
 
 #ifndef __EMSCRIPTEN__
     flags |= FLAG_WINDOW_HIGHDPI;
 #endif
 
     SetConfigFlags(flags);
-    InitWindow(1280, 720, "Cube Architect");
+    InitWindow(width, height, title);
 
     if (!IsWindowReady())
         return false;
 
 #ifndef __EMSCRIPTEN__
-    SetWindowMinSize(1280, 720);
-    SetTargetFPS(60);
+    SetWindowMinSize(width, height);
+    SetTargetFPS(targetFps);
 #endif
 
     SetExitKey(KEY_NULL);
