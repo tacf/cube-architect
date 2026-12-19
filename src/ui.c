@@ -1,5 +1,6 @@
 #include "ui.h"
 #include "cmath.h"
+#include <stdio.h>
 
 #include <assert.h>
 #include <raylib.h>
@@ -113,12 +114,13 @@ bool handle_button_event(ui_element_t *elem, ui_event_t ev) {
 
 static ui_element_t create_button(ui_t *ui, const char *id, int x, int y, int width, int height,
                                   const char *text, Color c) {
-    ui_element_t el = {.id = id,
-                       .ui_root = ui,
+    ui_element_t el = {.ui_root = ui,
                        .draw_handler = draw_button,
                        .event_handler = handle_button_event,
                        .type = BUTTON};
-    el.b = (button_t){x, y, width, height, text, NORMAL, .color = c};
+    el.b = (button_t){x, y, width, height, .default_state = NORMAL, .color = c};
+    snprintf(el.id, sizeof(el.id), "%s", id);
+    snprintf(el.b.text, sizeof(el.b.text), "%s", text);
     return el;
 }
 

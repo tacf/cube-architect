@@ -3,6 +3,8 @@
 
 #include "raylib.h"
 #define MIN_UI_ELEMENTS 64
+#define UI_TEXT_MAX 64
+#define UI_ID_MAX 64
 
 typedef struct ui_t ui_t;
 typedef struct ui_element_t ui_element_t;
@@ -34,7 +36,7 @@ typedef struct {
     int y;
     int width;
     int height;
-    const char *text;
+    char text[UI_TEXT_MAX];
     ui_element_state_t default_state;
     ui_element_state_t currrent_state;
     Color color;
@@ -42,7 +44,7 @@ typedef struct {
 } button_t;
 
 struct ui_element_t {
-    const char *id;
+    char id[UI_ID_MAX];
     ui_t *ui_root;
     void (*ui_action_callback)(void *user_data, ui_element_t *elem);
     void *user_data;
