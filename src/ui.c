@@ -46,18 +46,19 @@ static int ensure_capacity(ui_t *ui) {
 
 static void draw_button(ui_element_t elem) {
     assert(elem.type == BUTTON);
+    const Rect bounds = elem.b.bounds;
     int selected_border_size = 0;
     if (elem.b.currrent_state == HOVERED) {
         selected_border_size = 6;
-        DrawRectangle(elem.b.x, elem.b.y, elem.b.width, elem.b.height, BLACK);
+        DrawRectangle(bounds.x, bounds.y, bounds.width, bounds.height, BLACK);
     }
-    DrawRectangle(elem.b.x + (selected_border_size / 2), elem.b.y + (selected_border_size / 2),
-                  elem.b.width - selected_border_size, elem.b.height - selected_border_size,
+    DrawRectangle(bounds.x + (selected_border_size / 2), bounds.y + (selected_border_size / 2),
+                  bounds.width - selected_border_size, bounds.height - selected_border_size,
                   elem.b.color);
 
     const float font_size = (float)elem.ui_root->font.baseSize * elem.ui_root->font_scale;
     const float spacing = 1.0f;
-    const float max_width = (float)elem.b.width - 2 * BUTTON_PADDING;
+    const float max_width = bounds.width - 2 * BUTTON_PADDING;
 
     char buf[BUTTON_TEXT_MAX + 3];
     strncpy(buf, elem.b.text, BUTTON_TEXT_MAX);
@@ -79,14 +80,14 @@ static void draw_button(ui_element_t elem) {
     // Center inside the button
     Vector2 size = MeasureTextEx(elem.ui_root->font, buf, font_size, spacing);
     Vector2 pos = {
-        elem.b.x + (elem.b.width - size.x) / 2.0f,
-        elem.b.y + (elem.b.height - size.y) / 2.0f,
+        bounds.x + (bounds.width - size.x) / 2.0f,
+        bounds.y + (bounds.height - size.y) / 2.0f,
     };
     DrawTextEx(elem.ui_root->font, buf, pos, font_size, spacing, BLACK);
 }
 
 static bool button_contains(const ui_element_t *elem, Vector2 point) {
-    return point_in_rect(point, (Rectangle){elem->b.x, elem->b.y, elem->b.width, elem->b.height});
+    return point_in_rect(point, elem->b.bounds);
 }
 
 bool handle_button_event(ui_element_t *elem, ui_event_t ev) {
@@ -112,22 +113,21 @@ bool handle_button_event(ui_element_t *elem, ui_event_t ev) {
     return handled;
 }
 
-static ui_element_t create_button(ui_t *ui, const char *id, int x, int y, int width, int height,
-                                  const char *text, Color c) {
+static ui_element_t create_button(ui_t *ui, const char *id, Rect bounds, const char *text,
+                                  Color c) {
     ui_element_t el = {.ui_root = ui,
                        .draw_handler = draw_button,
                        .event_handler = handle_button_event,
                        .type = BUTTON};
-    el.b = (button_t){x, y, width, height, .default_state = NORMAL, .color = c};
+    el.b = (button_t){.bounds = bounds, .default_state = NORMAL, .color = c};
     snprintf(el.id, sizeof(el.id), "%s", id);
     snprintf(el.b.text, sizeof(el.b.text), "%s", text);
     return el;
 }
 
-void add_button(ui_t *ui, const char *id, int x, int y, int width, int height, const char *text,
-                Color c) {
+void add_button(ui_t *ui, const char *id, Rect bounds, const char *text, Color c) {
     assert(!ensure_capacity(ui));
-    ui->elements[++ui->current_index] = create_button(ui, id, x, y, width, height, text, c);
+    ui->elements[++ui->current_index] = create_button(ui, id, bounds, text, c);
 }
 
 void ui_set_callback(ui_t *ui, const char *id, void (*cb)(void *user_data, ui_element_t *elem),

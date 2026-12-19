@@ -207,8 +207,9 @@ static void init_game(Game *game) {
         const char *tool_id_format = "palette_cube_%s";
         for (int i = 0; i < palette_size; i++) {
             const char *id = TextFormat(tool_id_format, TextToLower(palette[i].name));
-            add_button(game->ui, id, 50, 50 + (button_height + button_spacing) * i, button_width,
-                       button_height, palette[i].name, palette[i].color);
+            Rect bounds = {50, 50 + (button_height + button_spacing) * i, button_width,
+                           button_height};
+            add_button(game->ui, id, bounds, palette[i].name, palette[i].color);
             ui_set_callback(game->ui, id, on_button_clicked, game);
         }
     }

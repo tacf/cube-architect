@@ -3,6 +3,13 @@
 Simple experiment of building a voxel based drawing canvas hopefully
 ready for browser compatibility.
 
+## TODO
+
+- [ ] Handle web loop exit properly
+- [ ] Abstract voxel concepts into their own "library"
+- [ ] Add UI windows 
+- [ ] Add UI simple text editor
+
 ## Desktop
 
 * CMake 3.22

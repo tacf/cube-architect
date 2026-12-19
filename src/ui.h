@@ -1,6 +1,7 @@
 #ifndef CUBE_ARCHITECT_UI_H
 #define CUBE_ARCHITECT_UI_H
 
+#include "cmath.h"
 #include "raylib.h"
 #define MIN_UI_ELEMENTS 64
 #define UI_TEXT_MAX 64
@@ -32,10 +33,7 @@ typedef struct {
 } ui_event_t;
 
 typedef struct {
-    int x;
-    int y;
-    int width;
-    int height;
+    Rect bounds;
     char text[UI_TEXT_MAX];
     ui_element_state_t default_state;
     ui_element_state_t currrent_state;
@@ -66,8 +64,7 @@ struct ui_t {
 
 ui_t *init_ui(Font font, float font_scale);
 
-void add_button(ui_t *ui, const char *id, int x, int y, int width, int height, const char *text,
-                Color c);
+void add_button(ui_t *ui, const char *id, Rect bounds, const char *text, Color c);
 
 /* Call `cb(user_data, elem)` when the element with this id performs an action that
  * feeds back into the game.
