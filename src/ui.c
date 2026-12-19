@@ -162,7 +162,7 @@ void draw_ui(const ui_t *ui) {
     }
 }
 
-void free_ui(ui_t *ui) {
+void deinit_ui(ui_t *ui) {
     assert(ui);
     free(ui->elements);
     free(ui);

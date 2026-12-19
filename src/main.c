@@ -99,7 +99,7 @@ static void frame(void *context) {
         if (game->mesh.vertexCount > 0)
             UnloadMesh(game->mesh);
         UnloadMaterial(game->material);
-        free_ui(game->ui);
+        deinit_ui(game->ui);
         game->ui = NULL;
         if (game->font.texture.id)
             UnloadFont(game->font);

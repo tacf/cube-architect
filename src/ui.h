@@ -79,6 +79,6 @@ bool handle_ui_event(const ui_t *ui, const ui_event_t ev);
 
 void draw_ui(const ui_t *ui);
 
-void free_ui(ui_t *ui);
+void deinit_ui(ui_t *ui);
 
 #endif
