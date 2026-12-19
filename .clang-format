@@ -3,3 +3,12 @@ IndentWidth: 4
 ColumnLimit: 100
 LineEnding: LF
 InsertNewlineAtEOF: true
+IndentCaseLabels: true
+AllowShortCaseLabelsOnASingleLine: true
+
+AlignConsecutiveShortCaseStatements:
+  Enabled: true
+  AcrossEmptyLines: true
+  AcrossComments: true
+  AlignCaseColons: true
+  AlignCaseArrows: true

@@ -1,9 +1,10 @@
 #include "crumbline.h"
 #include "grid.h"
-#include "ui.h"
 #include "raylib.h"
+#include "raymath.h"
 #include "rcamera.h"
 #include "rlgl.h"
+#include "ui.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -95,6 +96,12 @@ static void frame(void *context) {
     float height = fmaxf(1, GetScreenHeight());
     game->camera.fovy = SIDE * sqrtf(3) * 1.05f * fmaxf(1, height / width);
     orbit(&game->camera);
+
+    if (!Vector2Equals(GetMouseDelta(), Vector2Zero())) {
+        handle_ui_event(game->ui,
+                        (ui_event_t){.mouse_coords = GetMousePosition(), .type = MOUSE_MOVED});
+    }
+
     Ray ray = GetScreenToWorldRay(GetMousePosition(), game->camera);
     int preview = pick_placement(&game->grid, ray);
     if (preview != NO_CELL && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {

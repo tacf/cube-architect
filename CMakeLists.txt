@@ -25,17 +25,17 @@ add_custom_command(
     VERBATIM
 )
 
-add_library(grid STATIC src/grid.c src/ui.c)
-target_include_directories(grid PUBLIC src)
-target_link_libraries(grid PUBLIC raylib)
+add_library(ui STATIC src/grid.c src/ui.c src/cmath.c)
+target_include_directories(ui PUBLIC src)
+target_link_libraries(ui PUBLIC raylib)
 if(UNIX AND NOT APPLE AND NOT EMSCRIPTEN)
-    target_link_libraries(grid PUBLIC m)
+    target_link_libraries(ui PUBLIC m)
 endif()
-target_compile_features(grid PUBLIC c_std_11)
+target_compile_features(ui PUBLIC c_std_11)
 
 add_executable(cube-architect src/main.c "${font_data}")
 target_include_directories(cube-architect PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
-target_link_libraries(cube-architect PRIVATE grid)
+target_link_libraries(cube-architect PRIVATE ui)
 if(EMSCRIPTEN)
     # Extend raylib's existing runtime exports without passing conflicting flags.
     get_target_property(web_options raylib INTERFACE_LINK_OPTIONS)
