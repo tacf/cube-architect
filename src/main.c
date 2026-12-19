@@ -165,13 +165,13 @@ static bool init_window(void) {
 
 static void on_button_clicked(void *user_data, ui_element_t *elem) {
     Game *game = user_data;
-    if (strcmp("pallet_cube_white", elem->id) == 0)
+    if (strcmp("palette_cube_white", elem->id) == 0)
         game->cube_tool_color = RAYWHITE;
-    if (strcmp("pallet_cube_red", elem->id) == 0)
+    if (strcmp("palette_cube_red", elem->id) == 0)
         game->cube_tool_color = RED;
-    if (strcmp("pallet_cube_green", elem->id) == 0)
+    if (strcmp("palette_cube_green", elem->id) == 0)
         game->cube_tool_color = GREEN;
-    if (strcmp("pallet_cube_blue", elem->id) == 0)
+    if (strcmp("palette_cube_blue", elem->id) == 0)
         game->cube_tool_color = BLUE;
 }
 
@@ -184,20 +184,20 @@ static void init_game(Game *game) {
         int button_height = 50;
         int button_spacing = 5;
         int button_width = 75;
-        add_button(game->ui, "pallet_cube_white", button_height, button_height, button_width,
+        add_button(game->ui, "palette_cube_white", button_height, button_height, button_width,
                    button_height, "White", RAYWHITE);
-        ui_set_callback(game->ui, "pallet_cube_white", on_button_clicked, game);
-        add_button(game->ui, "pallet_cube_red", button_height, button_height * 2 + button_spacing,
+        ui_set_callback(game->ui, "palette_cube_white", on_button_clicked, game);
+        add_button(game->ui, "palette_cube_red", button_height, button_height * 2 + button_spacing,
                    button_width, button_height, "Red", RED);
-        ui_set_callback(game->ui, "pallet_cube_red", on_button_clicked, game);
-        add_button(game->ui, "pallet_cube_green", button_height,
+        ui_set_callback(game->ui, "palette_cube_red", on_button_clicked, game);
+        add_button(game->ui, "palette_cube_green", button_height,
                    button_height * 3 + button_spacing * 2, button_width, button_height, "Green",
                    GREEN);
-        ui_set_callback(game->ui, "pallet_cube_green", on_button_clicked, game);
-        add_button(game->ui, "pallet_cube_blue", button_height,
+        ui_set_callback(game->ui, "palette_cube_green", on_button_clicked, game);
+        add_button(game->ui, "palette_cube_blue", button_height,
                    button_height * 4 + button_spacing * 3, button_width, button_height, "Blue",
                    BLUE);
-        ui_set_callback(game->ui, "pallet_cube_blue", on_button_clicked, game);
+        ui_set_callback(game->ui, "palette_cube_blue", on_button_clicked, game);
     }
 
     game->cube_tool_color = RAYWHITE;
