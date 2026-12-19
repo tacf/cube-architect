@@ -68,6 +68,11 @@ static void draw_cell(int index, Color color) {
     DrawCube((Vector3){p.x + 0.5f, p.y + 0.5f, p.z + 0.5f}, 1, 1, 1, color);
 }
 
+static void draw_placement_preview(int index) {
+    Vector3 p = cell_corner(index);
+    DrawCubeWires((Vector3){p.x + 0.5f, p.y + 0.5f, p.z + 0.5f}, 1, 1, 1, BLACK);
+}
+
 static bool quit_requested() {
     bool quit = IsKeyDown(KEY_ESCAPE);
 #ifndef __EMSCRIPTEN__
@@ -117,7 +122,7 @@ static void frame(void *context) {
     }
 
     BeginDrawing();
-    ClearBackground(SKYBLUE);
+    ClearBackground(GRAY);
     BeginMode3D(game->camera);
     rlPushMatrix();
     rlTranslatef(half_side, 0, half_side);
@@ -129,7 +134,7 @@ static void frame(void *context) {
             draw_cell(i, cube.color);
     }
     if (preview != NO_CELL)
-        draw_cell(preview, GREEN);
+        draw_placement_preview(preview);
     EndMode3D();
     DrawTextEx(game->font, TextFormat("FPS: %d", GetFPS()), (Vector2){.x = 5, .y = 5},
                game->font.baseSize * game->font_scale, 2, RAYWHITE);

@@ -49,7 +49,7 @@ static void draw_button(ui_element_t elem) {
     int selected_border_size = 0;
     if (elem.b.currrent_state == HOVERED) {
         selected_border_size = 6;
-        DrawRectangle(elem.b.x, elem.b.y, elem.b.width, elem.b.height, GRAY);
+        DrawRectangle(elem.b.x, elem.b.y, elem.b.width, elem.b.height, BLACK);
     }
     DrawRectangle(elem.b.x + (selected_border_size / 2), elem.b.y + (selected_border_size / 2),
                   elem.b.width - selected_border_size, elem.b.height - selected_border_size,
