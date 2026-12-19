@@ -17,5 +17,6 @@ typedef struct {
 Vector3 cell_corner(int index);
 int adjacent_cell(const Grid *grid, int index, Vector3 normal);
 int pick_placement(const Grid *grid, Ray ray);
+Mesh build_grid_mesh(const Grid *grid);
 
 #endif

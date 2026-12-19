@@ -1,3 +1,4 @@
+#include "cmath.h"
 #include "crumbline.h"
 #include "grid.h"
 #include "raylib.h"
@@ -6,7 +7,6 @@
 #include "rlgl.h"
 #include "ui.h"
 
-#include <ctype.h>
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -22,6 +22,9 @@ typedef struct {
     float font_scale;
     ui_t *ui;
     Color cube_tool_color;
+    Mesh mesh;
+    Material material;
+    bool mesh_dirty;
 } Game;
 
 static const float half_side = SIDE * 0.5f;
@@ -63,14 +66,16 @@ static void orbit(Camera3D *camera) {
     }
 }
 
-static void draw_cell(int index, Color color) {
-    Vector3 p = cell_corner(index);
-    DrawCube((Vector3){p.x + 0.5f, p.y + 0.5f, p.z + 0.5f}, 1, 1, 1, color);
-}
-
 static void draw_placement_preview(int index) {
     Vector3 p = cell_corner(index);
-    DrawCubeWires((Vector3){p.x + 0.5f, p.y + 0.5f, p.z + 0.5f}, 1, 1, 1, BLACK);
+    DrawCubeWires(vec3(p.x + 0.5f, p.y + 0.5f, p.z + 0.5f), 1, 1, 1, BLACK);
+}
+
+static void remesh(Game *game) {
+    if (game->mesh.vertexCount > 0)
+        UnloadMesh(game->mesh);
+    game->mesh = build_grid_mesh(&game->grid);
+    game->mesh_dirty = false;
 }
 
 static bool quit_requested() {
@@ -91,6 +96,9 @@ static void frame(void *context) {
     Game *game = context;
 
     if (quit_requested()) {
+        if (game->mesh.vertexCount > 0)
+            UnloadMesh(game->mesh);
+        UnloadMaterial(game->material);
         free_ui(game->ui);
         game->ui = NULL;
         if (game->font.texture.id)
@@ -118,8 +126,11 @@ static void frame(void *context) {
     int preview = pick_placement(&game->grid, ray);
     if (preview != NO_CELL && !ui_clicked && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
         game->grid.cells[preview] = (Cube){true, game->cube_tool_color};
+        game->mesh_dirty = true;
         preview = NO_CELL;
     }
+    if (game->mesh_dirty)
+        remesh(game);
 
     BeginDrawing();
     ClearBackground(GRAY);
@@ -128,11 +139,8 @@ static void frame(void *context) {
     rlTranslatef(half_side, 0, half_side);
     DrawGrid(SIDE, 1);
     rlPopMatrix();
-    for (int i = 0; i < CELL_COUNT; ++i) {
-        Cube cube = game->grid.cells[i];
-        if (cube.occupied)
-            draw_cell(i, cube.color);
-    }
+    if (game->mesh.vertexCount > 0)
+        DrawMesh(game->mesh, game->material, MatrixIdentity());
     if (preview != NO_CELL)
         draw_placement_preview(preview);
     EndMode3D();
@@ -215,6 +223,8 @@ static void init_game(Game *game) {
                               .projection = CAMERA_ORTHOGRAPHIC};
 
     game->grid.cells[0] = (Cube){true, RAYWHITE};
+    game->material = LoadMaterialDefault();
+    game->mesh_dirty = true;
 }
 
 static void run_game(Game *game) {
