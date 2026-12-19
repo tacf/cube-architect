@@ -8,6 +8,7 @@
 
 #include <math.h>
 #include <stdlib.h>
+#include <string.h>
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
@@ -19,6 +20,7 @@ typedef struct {
     Font font;
     float font_scale;
     ui_t *ui;
+    Color cube_tool_color;
 } Game;
 
 static const float half_side = SIDE * 0.5f;
@@ -102,10 +104,14 @@ static void frame(void *context) {
                         (ui_event_t){.mouse_coords = GetMousePosition(), .type = MOUSE_MOVED});
     }
 
+    bool ui_clicked = IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
+                      handle_ui_event(game->ui, (ui_event_t){.mouse_coords = GetMousePosition(),
+                                                             .type = MOUSE_PRESSED});
+
     Ray ray = GetScreenToWorldRay(GetMousePosition(), game->camera);
     int preview = pick_placement(&game->grid, ray);
-    if (preview != NO_CELL && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-        game->grid.cells[preview] = (Cube){true, RAYWHITE};
+    if (preview != NO_CELL && !ui_clicked && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+        game->grid.cells[preview] = (Cube){true, game->cube_tool_color};
         preview = NO_CELL;
     }
 
@@ -157,12 +163,44 @@ static bool init_window(void) {
     return true;
 }
 
+static void on_button_clicked(void *user_data, ui_element_t *elem) {
+    Game *game = user_data;
+    if (strcmp("pallet_cube_white", elem->id) == 0)
+        game->cube_tool_color = RAYWHITE;
+    if (strcmp("pallet_cube_red", elem->id) == 0)
+        game->cube_tool_color = RED;
+    if (strcmp("pallet_cube_green", elem->id) == 0)
+        game->cube_tool_color = GREEN;
+    if (strcmp("pallet_cube_blue", elem->id) == 0)
+        game->cube_tool_color = BLUE;
+}
+
 static void init_game(Game *game) {
     game->font = load_font();
     game->font_scale = 2.0f;
+
     game->ui = init_ui(game->font, game->font_scale);
-    if (game->ui)
-        add_button(game->ui, "pallet_cube_white", 50, 50, 75, 50, "White");
+    if (game->ui) {
+        int button_height = 50;
+        int button_spacing = 5;
+        int button_width = 75;
+        add_button(game->ui, "pallet_cube_white", button_height, button_height, button_width,
+                   button_height, "White", RAYWHITE);
+        ui_set_callback(game->ui, "pallet_cube_white", on_button_clicked, game);
+        add_button(game->ui, "pallet_cube_red", button_height, button_height * 2 + button_spacing,
+                   button_width, button_height, "Red", RED);
+        ui_set_callback(game->ui, "pallet_cube_red", on_button_clicked, game);
+        add_button(game->ui, "pallet_cube_green", button_height,
+                   button_height * 3 + button_spacing * 2, button_width, button_height, "Green",
+                   GREEN);
+        ui_set_callback(game->ui, "pallet_cube_green", on_button_clicked, game);
+        add_button(game->ui, "pallet_cube_blue", button_height,
+                   button_height * 4 + button_spacing * 3, button_width, button_height, "Blue",
+                   BLUE);
+        ui_set_callback(game->ui, "pallet_cube_blue", on_button_clicked, game);
+    }
+
+    game->cube_tool_color = RAYWHITE;
 
     float eye = half_side * (1.0f + sqrtf(3.0f));
 

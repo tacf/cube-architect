@@ -13,7 +13,6 @@ typedef enum {
     MOUSE_PRESSED,
     MOUSE_RELEASED,
     MOUSE_MOVED,
-    MOUSE_HOVER,
     KEY_PRESSED,
     KEY_RELEASED,
 } ui_event_type_t;
@@ -45,6 +44,8 @@ typedef struct {
 struct ui_element_t {
     const char *id;
     ui_t *ui_root;
+    void (*ui_action_callback)(void *user_data, ui_element_t *elem);
+    void *user_data;
     bool (*event_handler)(ui_element_t *elem, ui_event_t ev);
     void (*draw_handler)(ui_element_t elem);
     ui_element_type_t type;
@@ -63,7 +64,14 @@ struct ui_t {
 
 ui_t *init_ui(Font font, float font_scale);
 
-void add_button(ui_t *ui, const char *id, int x, int y, int width, int height, const char *text);
+void add_button(ui_t *ui, const char *id, int x, int y, int width, int height, const char *text,
+                Color c);
+
+/* Call `cb(user_data, elem)` when the element with this id performs an action that
+ * feeds back into the game.
+ */
+void ui_set_callback(ui_t *ui, const char *id, void (*cb)(void *user_data, ui_element_t *elem),
+                     void *user_data);
 
 bool handle_ui_event(const ui_t *ui, const ui_event_t ev);
 
