@@ -11,7 +11,7 @@
 ui_t *init_ui(Font font, float font_scale) {
     ui_t *ui = calloc(1, sizeof(ui_t));
     if (!ui) return NULL;
-    ui->elements = calloc(MIN_UI_ELEMENTS, sizeof(UIElement));
+    ui->elements = calloc(MIN_UI_ELEMENTS, sizeof(ui_element_t));
     if (!ui->elements) {
         free(ui);
         return NULL;
@@ -31,16 +31,16 @@ ui_t *init_ui(Font font, float font_scale) {
 // Grow the array when the next slot would be out of range
 static int ensure_capacity(ui_t *ui) {
     if (ui->current_index + 1 < ui->size) return 1;
-    UIElement *ptr = realloc(ui->elements, sizeof(UIElement) * (ui->size + MIN_UI_ELEMENTS));
+    ui_element_t *ptr = realloc(ui->elements, sizeof(ui_element_t) * (ui->size + MIN_UI_ELEMENTS));
     if (!ptr) return 0;
     ui->elements = ptr;
     ui->size += MIN_UI_ELEMENTS;
     return 1;
 }
 
-static UIElement create_button(const char *id, int x, int y, int width, int height, const char *text) {
-    UIElement el = { .id = id, .type = BUTTON };
-    el.b = (struct Button){ x, y, width, height, text };
+static ui_element_t create_button(const char *id, int x, int y, int width, int height, const char *text) {
+    ui_element_t el = { .id = id, .type = BUTTON };
+    el.b = (button_t){ x, y, width, height, text };
     return el;
 }
 
@@ -49,7 +49,7 @@ void add_button(ui_t *ui, const char *id, int x, int y, int width, int height, c
     ui->elements[++ui->current_index] = create_button(id, x, y, width, height, text);
 }
 
-static void draw_button(ui_t ui, UIElement elem){
+static void draw_button(ui_t ui, ui_element_t elem){
     assert(elem.type == BUTTON);
     DrawRectangle(elem.b.x, elem.b.y, elem.b.width, elem.b.height, RAYWHITE);
 

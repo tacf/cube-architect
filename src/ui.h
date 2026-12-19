@@ -4,32 +4,35 @@
 #include "raylib.h"
 #define MIN_UI_ELEMENTS 64
 
-struct Button {
+typedef struct {
     int x;
     int y;
     int width;
     int height;
     const char *text;
-};
+} button_t;
 
 typedef enum {
     BUTTON
-} UIElementType;
+} ui_element_type_t;
+
+typedef void (*callback_ui)();
 
 typedef struct {
     const char *id;
-    UIElementType type;
+    
+    ui_element_type_t type;
     union {
-        struct Button b;
+        button_t b;
     };
-} UIElement;
+} ui_element_t;
 
 typedef struct {
     int size;
     int current_index;
     Font font;
     float font_scale;
-    UIElement *elements;
+    ui_element_t *elements;
 } ui_t;
 
 ui_t* init_ui(Font font, float font_scale);
