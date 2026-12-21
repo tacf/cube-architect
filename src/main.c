@@ -20,7 +20,7 @@ typedef struct {
     Grid grid;
     Font font;
     float font_scale;
-    ui_t *ui;
+    UI *ui;
     Color cube_tool_color;
     Mesh mesh;
     Material material;
@@ -177,7 +177,7 @@ static bool init_window(void) {
     return true;
 }
 
-static void on_button_clicked(void *user_data, ui_element_t *elem) {
+static void on_button_clicked(void *user_data, UIElement *elem) {
     Game *game = user_data;
     if (strcmp("palette_cube_white", elem->id) == 0)
         game->cube_tool_color = RAYWHITE;

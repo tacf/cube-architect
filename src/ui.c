@@ -11,11 +11,11 @@
 #define BUTTON_PADDING 4
 #define BUTTON_TEXT_MAX 127
 
-ui_t *init_ui(Font font, float font_scale) {
-    ui_t *ui = calloc(1, sizeof(ui_t));
+UI *init_ui(Font font, float font_scale) {
+    UI *ui = calloc(1, sizeof(UI));
     if (!ui)
         return NULL;
-    ui->elements = calloc(MIN_UI_ELEMENTS, sizeof(ui_element_t));
+    ui->elements = calloc(MIN_UI_ELEMENTS, sizeof(UIElement));
     if (!ui->elements) {
         free(ui);
         return NULL;
@@ -33,10 +33,10 @@ ui_t *init_ui(Font font, float font_scale) {
 }
 
 // Grow the array when the next slot would be out of range
-static int ensure_capacity(ui_t *ui) {
+static int ensure_capacity(UI *ui) {
     if (ui->current_index + 1 < ui->size)
         return 1;
-    ui_element_t *ptr = realloc(ui->elements, sizeof(ui_element_t) * (ui->size + MIN_UI_ELEMENTS));
+    UIElement *ptr = realloc(ui->elements, sizeof(UIElement) * (ui->size + MIN_UI_ELEMENTS));
     if (!ptr)
         return 0;
     ui->elements = ptr;
@@ -44,7 +44,7 @@ static int ensure_capacity(ui_t *ui) {
     return 1;
 }
 
-static void draw_button(ui_element_t elem) {
+static void draw_button(UIElement elem) {
     assert(elem.type == BUTTON);
     const Rect bounds = elem.b.bounds;
     int selected_border_size = 0;
@@ -86,11 +86,11 @@ static void draw_button(ui_element_t elem) {
     DrawTextEx(elem.ui_root->font, buf, pos, font_size, spacing, BLACK);
 }
 
-static bool button_contains(const ui_element_t *elem, Vector2 point) {
+static bool button_contains(const UIElement *elem, Vector2 point) {
     return point_in_rect(point, elem->b.bounds);
 }
 
-bool handle_button_event(ui_element_t *elem, ui_event_t ev) {
+bool handle_button_event(UIElement *elem, ui_event_t ev) {
     bool handled = false;
     switch (ev.type) {
         case MOUSE_PRESSED:
@@ -113,24 +113,24 @@ bool handle_button_event(ui_element_t *elem, ui_event_t ev) {
     return handled;
 }
 
-static ui_element_t create_button(ui_t *ui, const char *id, Rect bounds, const char *text,
+static UIElement create_button(UI *ui, const char *id, Rect bounds, const char *text,
                                   Color c) {
-    ui_element_t el = {.ui_root = ui,
+    UIElement el = {.ui_root = ui,
                        .draw_handler = draw_button,
                        .event_handler = handle_button_event,
                        .type = BUTTON};
-    el.b = (button_t){.bounds = bounds, .default_state = NORMAL, .color = c};
+    el.b = (Button){.bounds = bounds, .default_state = NORMAL, .color = c};
     snprintf(el.id, sizeof(el.id), "%s", id);
     snprintf(el.b.text, sizeof(el.b.text), "%s", text);
     return el;
 }
 
-void add_button(ui_t *ui, const char *id, Rect bounds, const char *text, Color c) {
+void add_button(UI *ui, const char *id, Rect bounds, const char *text, Color c) {
     assert(!ensure_capacity(ui));
     ui->elements[++ui->current_index] = create_button(ui, id, bounds, text, c);
 }
 
-void ui_set_callback(ui_t *ui, const char *id, void (*cb)(void *user_data, ui_element_t *elem),
+void ui_set_callback(UI *ui, const char *id, void (*cb)(void *user_data, UIElement *elem),
                      void *user_data) {
     assert(ui);
     for (int i = 0; i <= ui->current_index; ++i) {
@@ -142,7 +142,7 @@ void ui_set_callback(ui_t *ui, const char *id, void (*cb)(void *user_data, ui_el
     }
 }
 
-bool handle_ui_event(const ui_t *ui, ui_event_t ev) {
+bool handle_ui_event(const UI *ui, ui_event_t ev) {
     assert(ui);
     bool handled = false;
     for (int i = 0; i <= ui->current_index; ++i) {
@@ -153,7 +153,7 @@ bool handle_ui_event(const ui_t *ui, ui_event_t ev) {
     return handled;
 }
 
-void draw_ui(const ui_t *ui) {
+void draw_ui(const UI *ui) {
     assert(ui);
     for (int i = 0; i <= ui->current_index; ++i) {
         switch (ui->elements[i].type) {
@@ -162,7 +162,7 @@ void draw_ui(const ui_t *ui) {
     }
 }
 
-void deinit_ui(ui_t *ui) {
+void deinit_ui(UI *ui) {
     assert(ui);
     free(ui->elements);
     free(ui);

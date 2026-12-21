@@ -7,8 +7,8 @@
 #define UI_TEXT_MAX 64
 #define UI_ID_MAX 64
 
-typedef struct ui_t ui_t;
-typedef struct ui_element_t ui_element_t;
+typedef struct UI UI;
+typedef struct UIElement UIElement;
 
 typedef enum { BUTTON } ui_element_type_t;
 
@@ -18,64 +18,64 @@ typedef enum {
     MOUSE_MOVED,
     KEY_PRESSED,
     KEY_RELEASED,
-} ui_event_type_t;
+} UIEvent;
 
 typedef enum {
     NORMAL,
     PRESSED,
     DISABLED,
     HOVERED,
-} ui_element_state_t;
+} UIElementState;
 
 typedef struct {
-    ui_event_type_t type;
+    UIEvent type;
     Vector2 mouse_coords; /* currrent mouse (x, y) coords */
 } ui_event_t;
 
 typedef struct {
     Rect bounds;
     char text[UI_TEXT_MAX];
-    ui_element_state_t default_state;
-    ui_element_state_t currrent_state;
+    UIElementState default_state;
+    UIElementState currrent_state;
     Color color;
     Color hover_color;
-} button_t;
+} Button;
 
-struct ui_element_t {
+struct UIElement {
     char id[UI_ID_MAX];
-    ui_t *ui_root;
-    void (*ui_action_callback)(void *user_data, ui_element_t *elem);
+    UI *ui_root;
+    void (*ui_action_callback)(void *user_data, UIElement *elem);
     void *user_data;
-    bool (*event_handler)(ui_element_t *elem, ui_event_t ev);
-    void (*draw_handler)(ui_element_t elem);
+    bool (*event_handler)(UIElement *elem, ui_event_t ev);
+    void (*draw_handler)(UIElement elem);
     ui_element_type_t type;
     union {
-        button_t b;
+        Button b;
     };
 };
 
-struct ui_t {
+struct UI {
     int size;
     int current_index;
     Font font;
     float font_scale;
-    ui_element_t *elements;
+    UIElement *elements;
 };
 
-ui_t *init_ui(Font font, float font_scale);
+UI *init_ui(Font font, float font_scale);
 
-void add_button(ui_t *ui, const char *id, Rect bounds, const char *text, Color c);
+void add_button(UI *ui, const char *id, Rect bounds, const char *text, Color c);
 
 /* Call `cb(user_data, elem)` when the element with this id performs an action that
  * feeds back into the game.
  */
-void ui_set_callback(ui_t *ui, const char *id, void (*cb)(void *user_data, ui_element_t *elem),
+void ui_set_callback(UI *ui, const char *id, void (*cb)(void *user_data, UIElement *elem),
                      void *user_data);
 
-bool handle_ui_event(const ui_t *ui, const ui_event_t ev);
+bool handle_ui_event(const UI *ui, const ui_event_t ev);
 
-void draw_ui(const ui_t *ui);
+void draw_ui(const UI *ui);
 
-void deinit_ui(ui_t *ui);
+void deinit_ui(UI *ui);
 
 #endif
